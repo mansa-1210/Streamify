@@ -127,7 +127,7 @@ const Navbar = ({ searchQuery = '', onSearchChange = () => {} }) => {
           )}
         </div>
 
-        <p>Children</p>
+        <p>Search</p>
 
         <div className="notification-wrap">
           <button type="button" className="icon-button notification-button"
