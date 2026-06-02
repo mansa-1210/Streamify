@@ -94,6 +94,34 @@
     font-weight: 700;
 }
 
+.demo-about{
+    padding: 24px 6% 72px;
+    background: #000;
+}
+
+.demo-about div{
+    max-width: 880px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 28px;
+}
+
+.demo-about span{
+    color: #e50914;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.demo-about h2{
+    margin: 8px 0 12px;
+    font-size: clamp(24px, 4vw, 38px);
+}
+
+.demo-about p{
+    color: #d6d6d6;
+    line-height: 1.6;
+}
+
 @media (max-width: 1024px){
     .hero-caption .title-cards{
         display: none;
@@ -121,6 +149,10 @@
         padding-left: 4%;
     }
     .search-results{
+        padding-right: 4%;
+    }
+    .demo-about{
+        padding-left: 4%;
         padding-right: 4%;
     }
 }

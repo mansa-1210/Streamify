@@ -1,75 +1,82 @@
 import React, { useState } from 'react'
 import './Login.css'
-import logo from '../../assets/logo.png'
-import { login, signup } from '../../firebase'
-import netflix_spinner from '../../assets/netflix_spinner.gif'
 import { useNavigate } from 'react-router-dom'
+import { login, signup } from '../../firebase'
+
+const ACTIVE_USER_KEY = 'streamingUiDemoUser'
 
 const Login = () => {
-
-  const [signState, setSignState] = useState("Sign In");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [signState, setSignState] = useState('Sign In');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const user_auth = async (event)=>{
+  const handleAuth = async (event) => {
     event.preventDefault();
-    setLoading(true);
+    setFormError('');
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedName = name.trim();
+    const normalizedPassword = password.trim();
+
+    if (!normalizedEmail || !normalizedPassword || (signState === 'Sign Up' && !normalizedName)) {
+      setFormError(signState === 'Sign Up'
+        ? 'Please enter username, email, and password.'
+        : 'Please enter email and password.'
+      );
+      return;
+    }
+
     try {
-      if(signState==="Sign In"){
-        await login(email, password);
-        localStorage.setItem('netflixCloneUser', JSON.stringify({
-          username: email.split('@')[0] || 'Rakshitha',
-          email,
-          password
-        }));
-      } else {
-        await signup(name, email, password);
-        localStorage.setItem('netflixCloneUser', JSON.stringify({
-          username: name || email.split('@')[0] || 'Rakshitha',
-          email,
-          password
-        }));
-      }
+      setLoading(true);
+      const user = signState === 'Sign Up'
+        ? await signup(normalizedName, normalizedEmail, normalizedPassword)
+        : await login(normalizedEmail, normalizedPassword);
+      localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(user));
       navigate('/');
     } catch (error) {
-      console.error("Auth error:", error);
+      setFormError(error.message);
     } finally {
       setLoading(false);
     }
   }
 
+  const switchSignState = () => {
+    setSignState((current) => current === 'Sign In' ? 'Sign Up' : 'Sign In');
+    setFormError('');
+  }
+
   return (
-    loading?<div className="login-spinner">
-      <img src={netflix_spinner} alt="" />
-    </div>:
-    <div className='login'>
-      <img src={logo} className='login-logo' alt="" />
+    <div className='login demo-login'>
+      <button className="login-brand" type="button" onClick={() => navigate('/')}>
+        <span>NETFLIX</span>
+        <strong>CLONE</strong>
+      </button>
       <div className="login-form">
+        <p className="demo-label">Firebase authentication</p>
         <h1>{signState}</h1>
-        <form onSubmit={user_auth}>
-          {signState==="Sign Up"?
-          <input value={name} onChange={(e)=>{setName(e.target.value)}} type="text" placeholder='Your name' />:<></>}
+        <p className="login-disclaimer">
+          This project is an educational Netflix Clone built using React + Vite and is not affiliated with Netflix.
+          Use demo credentials only.
+        </p>
+        <form onSubmit={handleAuth}>
+          {signState === 'Sign Up' && (
+            <input value={name} onChange={(e)=>{setName(e.target.value)}} type="text" placeholder='Username' />
+          )}
           <input value={email} onChange={(e)=>{setEmail(e.target.value)}} type="email" placeholder='Email' />
           <input value={password} onChange={(e)=>{setPassword(e.target.value)}} type="password" placeholder='Password' />
-          <button type='submit'>{signState}</button>
-          <div className="form-help">
-            <div className="remember">
-              <input type="checkbox" />
-              <label htmlFor="">Remember Me</label>
-            </div>
-            <p>Need Help?</p>
-          </div>
+          {formError && <p className="login-error">{formError}</p>}
+          <button type='submit' disabled={loading}>{loading ? 'Please wait...' : signState}</button>
         </form>
-        <div className="form-switch">
-          {signState==="Sign In"?
-          <p>New to Netflix? <span onClick={()=>{setSignState("Sign Up")}}>Sign Up Now</span></p>
-          :<p>Already have account? <span onClick={()=>{setSignState("Sign In")}}>Sign In Now</span></p>
-        }
-
-          
+        <div className="form-help">
+          {signState === 'Sign In' ? (
+            <p>New to Netflix Clone? <button type="button" onClick={switchSignState}>Sign Up Now</button></p>
+          ) : (
+            <p>Already have an account? <button type="button" onClick={switchSignState}>Sign In Now</button></p>
+          )}
         </div>
       </div>
     </div>

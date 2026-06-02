@@ -47,7 +47,7 @@ const MovieModal = ({ movie, onClose, onPlay, onToggleMyList, isInMyList }) => {
             <span>{movie.rating || '8.5/10'}</span>
             <span>{movie.duration || '2h 10m'}</span>
           </div>
-          <p>{movie.description || 'Discover a gripping Netflix story packed with drama, suspense, and unforgettable characters.'}</p>
+          <p>{movie.description || 'Discover a gripping streaming-demo story packed with drama, suspense, and memorable characters.'}</p>
           <div className="movie-modal-actions">
             <button className="movie-play-btn" type="button" onClick={() => onPlay(movie)}>
               <img src={play_icon} alt="" />

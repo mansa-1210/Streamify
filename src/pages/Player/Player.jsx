@@ -1,122 +1,24 @@
-import React, { useEffect, useState } from 'react'
+import React, { useMemo } from 'react'
 import './Player.css'
 import back_arrow_icon from '../../assets/back_arrow_icon.png'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
-import { TMDB_Access_Key } from '../../config'
+import cards_data from '../../assets/cards/Cards_data'
+
+const getMovieId = (movie) => movie.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
 const Player = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  
-  const mediaType = location.state?.mediaType || "movie";
-  const movieTitle = location.state?.title || 'Trailer';
-  const fallbackTrailer = location.state?.fallbackTrailer || id?.startsWith('local-');
-  const localTrailerKey = location.state?.trailerKey;
-  const localPublishedAt = location.state?.published_at || '2024-03-14';
-  const localTrailerAvailable = location.state?.trailerAvailable !== false;
 
-  const [trailer, setTrailer] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const movie = useMemo(() => {
+    return cards_data.find((card) => getMovieId(card) === id) || null;
+  }, [id]);
 
-  useEffect(() => {
-    if (!id) {
-      setError('Invalid movie ID');
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setTrailer(null);
-
-    if (fallbackTrailer) {
-      if (!localTrailerAvailable || !localTrailerKey) {
-        setError('Trailer unavailable');
-        setLoading(false);
-        return;
-      }
-
-      setTrailer({
-        key: localTrailerKey,
-        published_at: localPublishedAt,
-        type: 'Trailer'
-      });
-      setLoading(false);
-      return;
-    }
-
-    const url = `https://api.themoviedb.org/3/${mediaType}/${id}/videos?language=en-US`;
-
-    const controller = new AbortController();
-    let didTimeout = false;
-    const timeoutId = setTimeout(() => {
-      didTimeout = true;
-      controller.abort();
-    }, 8000);
-
-    const options = {
-      method: 'GET',
-      signal: controller.signal,
-      headers: {
-        accept: 'application/json',
-        Authorization: `Bearer ${TMDB_Access_Key}`
-      }
-    };
-
-    fetch(url, options)
-      .then(res => {
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        if (!data.results || data.results.length === 0) {
-          setError('No trailer available');
-          setLoading(false);
-          return;
-        }
-
-        // Find YouTube trailer
-        const foundTrailer = data.results.find(
-          v => v.type === "Trailer" && v.site === "YouTube"
-        );
-
-        if (!foundTrailer) {
-          setError('No YouTube trailer found');
-          setLoading(false);
-          return;
-        }
-
-        setTrailer(foundTrailer);
-        setLoading(false);
-      })
-      .catch(err => {
-        clearTimeout(timeoutId);
-        if (controller.signal.aborted && !didTimeout) {
-          return;
-        }
-        if (!localTrailerAvailable || !localTrailerKey) {
-          setError('Trailer unavailable');
-          setLoading(false);
-          return;
-        }
-
-        setTrailer({
-          key: localTrailerKey,
-          published_at: localPublishedAt,
-          type: 'Trailer'
-        });
-        setError(null);
-        setLoading(false);
-      });
-
-    return () => {
-      clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, [id, mediaType, fallbackTrailer, localTrailerKey, localPublishedAt, localTrailerAvailable]);
+  const movieTitle = location.state?.title || movie?.name || 'Demo Trailer';
+  const trailerKey = location.state?.trailerKey || movie?.trailerKey;
+  const publishedAt = location.state?.published_at || movie?.published_at || 'Demo';
+  const hasTrailer = Boolean(trailerKey);
 
   return (
     <div className='player'>
@@ -127,33 +29,27 @@ const Player = () => {
         style={{ cursor: 'pointer', zIndex: 10 }}
       />
 
-      {loading && (
-        <div className="player-loading">
-          <div className="loading-spinner"></div>
-          <p>Loading...</p>
-        </div>
-      )}
-
-      {error && !loading && (
+      {!hasTrailer && (
         <div className="player-error">
-          <p>{error}</p>
+          <p>Trailer unavailable in this educational demo.</p>
           <button onClick={() => navigate(-1)}>Go Back</button>
         </div>
       )}
 
-      {trailer && !loading && (
+      {hasTrailer && (
         <>
-          <iframe 
-            src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1`}
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&mute=1&rel=0&modestbranding=1`}
             title={movieTitle}
-            frameBorder='0' 
+            frameBorder='0'
+            referrerPolicy="strict-origin-when-cross-origin"
             allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
             allowFullScreen
           />
           <div className="player-info">
-            <p>{trailer.published_at?.slice(0, 10) || 'N/A'}</p>
+            <p>{publishedAt?.slice(0, 10) || 'Demo'}</p>
             <p>{movieTitle}</p>
-            <p>{trailer.type}</p>
+            <p>Trusted YouTube trailer</p>
           </div>
         </>
       )}

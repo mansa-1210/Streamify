@@ -5,10 +5,10 @@ const FALLBACK_TRAILER = 'oqxAJKy0ii4'
 
 const VideoModal = ({ movie, onClose }) => {
   const modalRef = useRef(null)
-  const [muted, setMuted] = useState(false)
+  const [muted, setMuted] = useState(true)
 
   const trailerKey = movie?.trailerKey || FALLBACK_TRAILER
-  const title = movie?.name || movie?.title || 'Netflix trailer'
+  const title = movie?.name || movie?.title || 'Demo trailer'
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -32,7 +32,7 @@ const VideoModal = ({ movie, onClose }) => {
     }
   }
 
-  const iframeSrc = `https://www.youtube.com/embed/${trailerKey}?autoplay=1&mute=${muted ? 1 : 0}&controls=1&rel=0&modestbranding=1`
+  const iframeSrc = `https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&mute=${muted ? 1 : 0}&controls=1&rel=0&modestbranding=1`
 
   return (
     <div className="video-modal-overlay" ref={modalRef} onMouseDown={handleOverlayClick}>
@@ -42,7 +42,8 @@ const VideoModal = ({ movie, onClose }) => {
           <iframe
             src={iframeSrc}
             title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
         </div>

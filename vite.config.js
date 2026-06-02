@@ -5,7 +5,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     headers: {
-      'Cache-Control': 'no-store',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'Pragma': 'no-cache',
     },
   },
+  cacheDir: 'node_modules/.vite',
 })

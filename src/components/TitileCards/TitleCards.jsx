@@ -1,131 +1,130 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState, useMemo, memo } from 'react'
 import './TitleCards.css'
+import { Link } from 'react-router-dom'
+import { fetchTMDB } from '../../api/tmdb'
 import cards_data from '../../assets/cards/Cards_data'
 
-const shuffleCards = (cards) => {
-  return [...cards].sort((a, b) => {
-    const first = a.name.length + a.id.length;
-    const second = b.name.length + b.id.length;
-    return (first % 5) - (second % 5);
-  });
-};
+// Hoisted outside the component — stable reference, never triggers re-renders
+function getMovieId(card, index = 0) {
+  if (card.id) return card.id
+  if (card.name) return card.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+  return `local-${index}`
+}
 
-const getOrderedCards = (cards, mode) => {
-  let orderedCards = cards;
+const PLACEHOLDER = 'https://via.placeholder.com/240x135?text=No+Image'
 
-  if (mode === 'reverse') {
-    orderedCards = [...cards].reverse();
-  } else if (mode === 'shuffle') {
-    orderedCards = shuffleCards(cards);
-  } else if (mode === 'offset') {
-    orderedCards = [...cards.slice(4), ...cards.slice(0, 4)];
-  }
-
-  const availableCards = orderedCards.filter(card => card.trailerAvailable);
-  const unavailableCards = orderedCards.filter(card => !card.trailerAvailable);
-  return [...availableCards, ...unavailableCards];
-};
-
-const getMovieId = (card, index = 0) => {
-  if (card.id) return card.id;
-  if (card.name) return card.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  return `local-${index}`;
-};
-
-const normalizeCards = (cards) => cards.map((card, index) => ({
-  id: getMovieId(card, index),
-  name: card.name,
-  image: card.image,
-  genre: card.genre,
-  year: card.year,
-  rating: card.rating,
-  duration: card.duration,
-  description: card.description,
-  trailerKey: card.trailerKey,
-  published_at: card.published_at,
-  trailerAvailable: card.trailerAvailable,
-  isFallback: true,
-}));
-
-const TitleCards = ({
+const TitleCards = memo(({
   title,
+  category,
   mode = 'normal',
   cards,
   onMovieSelect,
   onToggleMyList,
-  isInMyList
+  isInMyList,
 }) => {
+  const [apiData, setApiData]       = useState([])
+  const [useFallback, setUseFallback] = useState(false)
+  const cardsRef      = useRef()
+  const wheelHandler  = useRef(null)
 
-  const cardsRef = useRef();
-  const wheelEventRef = useRef(null);
-
-  const fallbackCards = normalizeCards(cards || cards_data);
-  const orderedCards = getOrderedCards(fallbackCards, mode);
-
+  // Horizontal scroll via mouse wheel
   useEffect(() => {
-    const handleWheelEvent = (event) => {
-      if (cardsRef.current) {
-        event.preventDefault();
-        cardsRef.current.scrollLeft += event.deltaY;
-      }
-    };
+    const el = cardsRef.current
+    if (!el) return
+    const handler = (e) => { e.preventDefault(); el.scrollLeft += e.deltaY }
+    el.addEventListener('wheel', handler, { passive: false })
+    wheelHandler.current = handler
+    return () => el.removeEventListener('wheel', wheelHandler.current)
+  }, [])
 
-    if (cardsRef.current) {
-      cardsRef.current.addEventListener('wheel', handleWheelEvent, { passive: false });
-      wheelEventRef.current = handleWheelEvent;
-    }
+  // Data fetch — reads from in-memory cache when available (zero network cost)
+  useEffect(() => {
+    if (cards) { setUseFallback(true); return }
 
-    return () => {
-      if (cardsRef.current && wheelEventRef.current) {
-        cardsRef.current.removeEventListener('wheel', wheelEventRef.current);
-      }
-    };
-  }, []);
+    let cancelled = false
+    fetchTMDB(category || 'now_playing')
+      .then(results => { if (!cancelled) { setApiData(results); setUseFallback(false) } })
+      .catch(()    => { if (!cancelled) setUseFallback(true) })
+
+    // Cleanup prevents a stale setState if the component unmounts mid-fetch
+    // (also makes React StrictMode's double-invoke harmless)
+    return () => { cancelled = true }
+  }, [category, cards])
+
+  // Memoised display list — only recomputed when source data or mode changes
+  const displayCards = useMemo(() => {
+    const base = (useFallback || cards)
+      ? (cards || cards_data).map((c, i) => ({ ...c, id: getMovieId(c, i), isFallback: true }))
+      : apiData
+
+    if (mode === 'reverse') return [...base].reverse()
+    if (mode === 'shuffle') return [...base].sort((a, b) => {
+      const ka = String(a.id || a.name || '')
+      const kb = String(b.id || b.name || '')
+      return (ka.length % 5) - (kb.length % 5)
+    })
+    if (mode === 'offset') return [...base.slice(4), ...base.slice(0, 4)]
+    return base
+  }, [apiData, useFallback, cards, mode])
+
+  const mediaType = category?.startsWith('tv') ? 'tv' : 'movie'
 
   return (
     <div className='title-cards'>
-      <h2>{title ? title : "Popular on Netflix"}</h2>
-
+      <h2>{title || 'Popular on Netflix'}</h2>
       <div className="card-list" ref={cardsRef}>
-        {orderedCards.map((card, index) => {
-            const cardTitle = card.original_title || card.name || 'Movie';
-            const cardId = getMovieId(card, index);
-            const backdropPath = card.backdrop_path || card.poster_path;
-            const cardImage = card.image || (backdropPath ? `https://image.tmdb.org/t/p/w500${backdropPath}` : 'https://via.placeholder.com/240x135?text=No+Image');
-            
-            return (
-              <div className="card" key={`card-${cardId}`}>
+        {displayCards.map((card, index) => {
+          const cardTitle = card.original_title || card.name || 'Movie'
+          const cardId    = card.isFallback ? getMovieId(card, index) : card.id
+          const cardImage = card.image
+            || (card.backdrop_path ? `https://image.tmdb.org/t/p/w500${card.backdrop_path}`
+              : card.poster_path   ? `https://image.tmdb.org/t/p/w500${card.poster_path}`
+              : PLACEHOLDER)
+
+          const img = (
+            <img
+              src={cardImage}
+              alt={cardTitle}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => { e.target.src = PLACEHOLDER }}
+            />
+          )
+
+          return (
+            <div className="card" key={`${cardId}-${index}`}>
+              {onMovieSelect ? (
+                <button type="button" className="card-poster" title={cardTitle}
+                  onClick={() => onMovieSelect(card)}>
+                  {img}<p>{cardTitle}</p>
+                </button>
+              ) : (
+                <Link
+                  to={`/player/${cardId}`}
+                  state={{ title: cardTitle, mediaType, fallbackTrailer: card.isFallback,
+                           trailerKey: card.trailerKey, published_at: card.published_at,
+                           trailerAvailable: card.trailerAvailable }}
+                  className="card-poster" title={cardTitle}
+                >
+                  {img}<p>{cardTitle}</p>
+                </Link>
+              )}
+              {onToggleMyList && (
                 <button
                   type="button"
-                  className="card-poster"
-                  title={cardTitle}
-                  onClick={() => onMovieSelect?.(card)}
+                  className={`card-list-btn ${isInMyList?.(cardId) ? 'added' : ''}`}
+                  onClick={() => onToggleMyList(card)}
+                  aria-label={`${isInMyList?.(cardId) ? 'Remove from' : 'Add to'} My List`}
                 >
-                  <img
-                    src={cardImage}
-                    alt={cardTitle}
-                    onError={(e) => {
-                      e.target.src = 'https://via.placeholder.com/240x135?text=No+Image';
-                    }}
-                  />
-                  <p>{cardTitle}</p>
+                  {isInMyList?.(cardId) ? 'Added' : '+ My List'}
                 </button>
-                {onToggleMyList && (
-                  <button
-                    type="button"
-                    className={`card-list-btn ${isInMyList?.(cardId) ? 'added' : ''}`}
-                    onClick={() => onToggleMyList(card)}
-                    aria-label={`${isInMyList?.(cardId) ? 'Remove from' : 'Add to'} My List`}
-                  >
-                    {isInMyList?.(cardId) ? 'Added' : '+ My List'}
-                  </button>
-                )}
-              </div>
-            );
-          })}
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
-}
+})
 
 export default TitleCards
