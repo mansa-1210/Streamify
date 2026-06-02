@@ -90,7 +90,6 @@ const Navbar = ({ searchQuery = '', onSearchChange = () => {} }) => {
   // ── Derived values ─────────────────────────────────────────────────────────
   const unreadCount   = useMemo(() => notifications.filter((n) => !n.read).length, [notifications])
   const profileLetter = useMemo(() => (userData.username || userData.email || 'U').trim().charAt(0).toUpperCase(), [userData])
-  const securityLabel = useMemo(() => userData.provider ? `${userData.provider} Authentication` : 'Firebase Authentication', [userData])
   // ───────────────────────────────────────────────────────────────────────────
 
   return (
@@ -150,7 +149,7 @@ const Navbar = ({ searchQuery = '', onSearchChange = () => {} }) => {
             <div className="profile-dropdown">
               <p><span>Username</span>{userData.username}</p>
               <p><span>Email</span>{userData.email}</p>
-              <p><span>Security</span>{securityLabel}</p>
+              <p><span>Password</span>••••••••••••</p>
               <button type="button" onClick={handleLogout}>Logout</button>
             </div>
           )}
