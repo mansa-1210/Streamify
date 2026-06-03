@@ -11,7 +11,7 @@
  *            time in Home.jsx) so data is already arriving before first render
  */
 
-const TMDB_TOKEN  = import.meta.env.VITE_TMDB_TOKEN   || ''
+const TMDB_TOKEN  = import.meta.env.VITE_TMDB_ACCESS_KEY || import.meta.env.VITE_TMDB_TOKEN || ''
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || ''
 
 // Session-length TTL — data never goes stale within a single browser session.
@@ -93,13 +93,20 @@ export function fetchTMDBSearch(query) {
   const params = new URLSearchParams({ language: 'en-US', page: '1', query })
   if (!TMDB_TOKEN && TMDB_API_KEY) params.set('api_key', TMDB_API_KEY)
 
-  return fetch(
-    `https://api.themoviedb.org/3/search/movie?${params}`,
-    { headers: buildHeaders() }
-  )
-    .then(res => res.json())
-    .then(json => json.results || [])
-    .catch(() => [])
+  const url = `https://api.themoviedb.org/3/search/movie?${params}`
+  console.log('[Search] query:', query)
+  console.log('[Search] URL:', url)
+
+  return fetch(url, { headers: buildHeaders() })
+    .then(res => {
+      if (!res.ok) throw new Error(`TMDB search ${res.status}`)
+      return res.json()
+    })
+    .then(json => {
+      console.log('[Search] results count:', json.results?.length ?? 0, json.results)
+      return json.results || []
+    })
+    .catch(err => { console.error('[Search] error:', err); return [] })
 }
 
 /**

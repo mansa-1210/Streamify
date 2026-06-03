@@ -95,8 +95,8 @@ const Navbar = ({ searchQuery = '', onSearchChange = () => {} }) => {
   return (
     <div className={`navbar ${navDark ? 'nav-dark' : ''}`}>
       <div className="navbar-left">
-        <button className="brand-logo" onClick={handleLogoClick} aria-label="Streaming UI demo home">
-          <span>NETFLIX</span><strong>CLONE</strong>
+        <button className="brand-logo" onClick={handleLogoClick} aria-label="Streamify home">
+          <span style={{ fontFamily: "'Bebas Neue', 'Arial Black', sans-serif", color: '#e50914', fontSize: '42px', fontWeight: 400, letterSpacing: '3px', lineHeight: 1 }}>STREAMIFY</span>
         </button>
         <ul>
           <li onClick={() => handleNavClick('home')}>Home</li>

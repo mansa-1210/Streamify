@@ -52,14 +52,14 @@ const Login = () => {
   return (
     <div className='login demo-login'>
       <button className="login-brand" type="button" onClick={() => navigate('/')}>
-        <span>NETFLIX</span>
-        <strong>CLONE</strong>
+        <span style={{ fontFamily: "'Bebas Neue', 'Arial Black', sans-serif", color: '#e50914', fontSize: '42px', fontWeight: 400, letterSpacing: '3px', lineHeight: 1 }}>STREAMIFY</span>
       </button>
       <div className="login-form">
         <p className="demo-label">Firebase authentication</p>
-        <h1>{signState}</h1>
+        <h1>{signState === 'Sign In' ? 'Welcome to Streamify' : 'Join Streamify'}</h1>
+        {signState === 'Sign In' && <p className="login-subtitle" style={{ color: '#aaa', marginTop: '-10px', marginBottom: '20px' }}>Sign in to continue streaming</p>}
         <p className="login-disclaimer">
-          This project is an educational Netflix Clone built using React + Vite and is not affiliated with Netflix.
+          Streamify is built for educational purposes and uses public movie data APIs. Not affiliated with Netflix or TMDB.
           Use demo credentials only.
         </p>
         <form onSubmit={handleAuth}>
@@ -73,7 +73,7 @@ const Login = () => {
         </form>
         <div className="form-help">
           {signState === 'Sign In' ? (
-            <p>New to Netflix Clone? <button type="button" onClick={switchSignState}>Sign Up Now</button></p>
+            <p>New to Streamify? <button type="button" onClick={switchSignState}>Sign Up Now</button></p>
           ) : (
             <p>Already have an account? <button type="button" onClick={switchSignState}>Sign In Now</button></p>
           )}

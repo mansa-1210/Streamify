@@ -32,9 +32,11 @@
 
 .brand-logo span{
     color: #e50914;
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 0;
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 42px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    line-height: 1;
 }
 
 .brand-logo strong{
@@ -260,7 +262,7 @@
         display: none;
     }
     .brand-logo span{
-        font-size: 22px;
+        font-size: 36px;
     }
     .brand-logo strong{
         font-size: 13px;
@@ -283,7 +285,7 @@
         gap: 5px;
     }
     .brand-logo span{
-        font-size: 18px;
+        font-size: 30px;
     }
     .brand-logo strong{
         font-size: 11px;

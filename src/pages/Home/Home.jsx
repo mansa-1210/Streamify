@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './Home.css'
 import Navbar from '../../components/Navbar/Navbar'
 import hero_banner from '../../assets/hero_banner.jpg'
-import hero_title from '../../assets/hero_title.png'
 import play_icon from '../../assets/play_icon.png'
 import info_icon from '../../assets/info_icon.png'
 import TitleCards from '../../components/TitileCards/TitleCards'
@@ -29,7 +28,8 @@ const MY_LIST_STORAGE_KEY = 'netflixCloneMyList'
 
 function getMovieId(movie) {
   if (movie.id) return movie.id
-  return movie.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+  const label = movie.title || movie.name || ''
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 }
 
 const prepareMovieForList = (movie) => ({ ...movie, id: getMovieId(movie) })
@@ -136,7 +136,12 @@ const Home = () => {
             <div className="hero">
               <img src={hero_banner} alt="" className='banner-img'/>
               <div className="hero-caption">
-                <img src={hero_title} alt="" className='caption-img'/>
+                <div style={{ marginBottom: '10px', fontWeight: 'bold', letterSpacing: '4px', fontSize: '14px' }}>
+                  <span style={{ color: '#e50914' }}>S</span><span style={{ color: '#fff' }}>TREAMIFY SERIES</span>
+                </div>
+                <div className='caption-img' style={{ display: 'flex', alignItems: 'center', marginBottom: '30px' }}>
+                  <span style={{ fontFamily: 'Georgia, serif', fontWeight: 700, color: '#fff', fontSize: 'clamp(36px, 6vw, 72px)', lineHeight: 1.1, textTransform: 'uppercase', letterSpacing: '2px', textShadow: '2px 2px 8px rgba(0,0,0,0.8)' }}>THE<br/>PROTECTOR</span>
+                </div>
                 <p>Discovering his ties to a secret ancient order, a young man living in modern Istanbul embarks on a quest to save the city from an immortal enemy.</p>
                 <div className="hero-btns">
                   <button className='btn' onClick={() => openVideoModal(featuredMovie)}>
@@ -152,12 +157,12 @@ const Home = () => {
                     {isInMyList(featuredMovie) ? 'Added' : '+ My List'}
                   </button>
                 </div>
-                <TitleCards title={"Popular on Netflix"} category={"now_playing"} {...cardListProps}/>
+                <TitleCards title={"Popular on Streamify"} category={"now_playing"} {...cardListProps}/>
               </div>
             </div>
             <div className="more-cards">
               <TitleCards title={"Blockbuster Movies"}  category={"top_rated"} mode="reverse"  {...cardListProps}/>
-              <TitleCards title={"Only on Netflix"}     category={"popular"}   mode="shuffle"  {...cardListProps}/>
+              <TitleCards title={"Only on Streamify"}     category={"popular"}   mode="shuffle"  {...cardListProps}/>
               <TitleCards title={"Upcoming"}            category={"upcoming"}  mode="offset"   {...cardListProps}/>
               <TitleCards title={"Top Picks for You"}   category={"now_playing"} mode="reverse" {...cardListProps}/>
             </div>

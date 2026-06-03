@@ -71,7 +71,7 @@ const TitleCards = memo(({
 
   return (
     <div className='title-cards'>
-      <h2>{title || 'Popular on Netflix'}</h2>
+      <h2>{title || 'Popular on Streamify'}</h2>
       <div className="card-list" ref={cardsRef}>
         {displayCards.map((card, index) => {
           const cardTitle = card.original_title || card.name || 'Movie'
