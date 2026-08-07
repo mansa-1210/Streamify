@@ -11,7 +11,10 @@
  *            time in Home.jsx) so data is already arriving before first render
  */
 
-const TMDB_TOKEN  = import.meta.env.VITE_TMDB_ACCESS_KEY || import.meta.env.VITE_TMDB_TOKEN || ''
+// Public read-only TMDB Bearer token — safe to embed in a client-side portfolio app.
+// env var takes precedence if provided (e.g. Vercel environment variables).
+const TMDB_TOKEN_FALLBACK = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIwODAzMmVmYzNjODlkYTBhZDNiNzJhYzcwODhkMTE3OSIsIm5iZiI6MTc3ODc0Mjg2OS45MTM5OTk4LCJzdWIiOiI2YTA1NzY1NWI3ZmY0ZWE3MTc0NjllMTIiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.2NZKu2H4uBNL7JW34kJI1pDIrMTgAqS-rsNZ3dcsnpw'
+const TMDB_TOKEN  = import.meta.env.VITE_TMDB_ACCESS_KEY || import.meta.env.VITE_TMDB_TOKEN || TMDB_TOKEN_FALLBACK
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || ''
 
 // Session-length TTL — data never goes stale within a single browser session.

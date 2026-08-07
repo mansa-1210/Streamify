@@ -2,6 +2,7 @@
 .env
 .env.local
 .env.*.local
+# .env.example is intentionally NOT ignored — it documents required variables
 
 # Logs
 logs
@@ -29,4 +30,3 @@ dist-ssr
 *.sw?
 
 .vercel
-.env*
